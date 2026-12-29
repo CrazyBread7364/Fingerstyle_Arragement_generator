@@ -113,6 +113,11 @@
       for (const s of melody) {
         const f = bar.mel[`${step}:${s}`];
         const pitch = midi[s] + f;
+        // Una nota añadida en las graves es un bajo del pulgar, no melodía.
+        if (s <= 2 && pitch < midi[3]) {
+          here.set(s, { step, s, f, role: 'bajo', finger: 'p' });
+          continue;
+        }
         // La melodía es la voz de arriba: el relleno más agudo se aparta.
         for (const [other, n] of here) {
           if (n.role === 'relleno' && midi[other] + n.f >= pitch) here.delete(other);

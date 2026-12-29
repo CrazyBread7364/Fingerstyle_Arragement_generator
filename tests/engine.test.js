@@ -81,3 +81,10 @@ test('nunca hay dos notas en la misma cuerda a la vez y la tab se genera', () =>
     }
   }
 });
+
+test('una nota añadida en las graves cuenta como bajo y no borra el relleno', () => {
+  const bar = A.makeBar({ section: '', chords: ['Am'] }, 'arpegio');
+  bar.mel['2:1'] = 2;
+  const here = A.barNotes(bar, 4, 'standard').filter((n) => n.step === 2);
+  assert.deepEqual(here.map((n) => n.role).sort(), ['bajo', 'relleno']);
+});

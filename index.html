@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taller de fingerstyle</title>
+<meta name="claude:search" content="Un taller para armar arreglos de fingerstyle en guitarra. Escribes los acordes, eliges patrones, ves las pisadas en el diapasón paso a paso, editas la tablatura y la escuchas, con aviso de las notas que se salen del tono.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header>
+  <h1>Taller de fingerstyle</h1>
+  <p>Pon los acordes, elige cómo tocarlos y arma la melodía sin salirte del tono.</p>
+</header>
+
+<main>
+  <section class="song" aria-labelledby="h-song">
+    <h2 id="h-song">La canción</h2>
+    <div class="fields">
+      <label class="wide">Título <input id="title" type="text" maxlength="80"></label>
+      <label>Tempo <input id="bpm" type="number" min="40" max="200"></label>
+      <label>Compás <select id="meter"><option value="4">4/4</option><option value="3">3/4</option></select></label>
+      <label>Afinación <select id="tuning"></select></label>
+      <label>Cejilla <input id="capo" type="number" min="0" max="9"></label>
+      <label>Tono <select id="key"></select></label>
+    </div>
+    <label class="block" for="chords">Acordes</label>
+    <textarea id="chords" rows="4" spellcheck="false"></textarea>
+    <p class="hint">En inglés o español (C, Lam, G7, D/F#). Cada barra <code>|</code> es un compás; sin barras, un acorde por compás. Secciones entre corchetes: <code>[Coro]</code>. Con cejilla, escribe las formas que pisas.</p>
+    <div class="row">
+      <button id="load" class="primary">Armar con estos acordes</button>
+      <span id="load-msg" role="status"></span>
+    </div>
+    <div class="keybox">
+      <p id="key-summary"></p>
+      <div class="chips" id="song-chords"></div>
+      <p class="hint">Acordes del tono (toca uno para añadirlo al final):</p>
+      <div class="chips" id="diatonic"></div>
+    </div>
+  </section>
+
+  <section class="stage" aria-labelledby="h-neck">
+    <div class="stage-head">
+      <h2 id="h-neck">Diapasón</h2>
+      <p id="now"></p>
+    </div>
+    <div class="neck-scroll"><svg id="neck" role="group" aria-label="Diapasón de la guitarra"></svg></div>
+    <div class="row transport">
+      <button id="prev" aria-label="Paso anterior">◀</button>
+      <button id="next" aria-label="Paso siguiente">▶</button>
+      <button id="play-bar">Oír compás</button>
+      <button id="play" class="primary">Tocar canción</button>
+      <label class="check"><input type="checkbox" id="layer-bajo"> <i class="dot bajo"></i>Bajo (p)</label>
+      <label class="check"><input type="checkbox" id="layer-relleno"> <i class="dot relleno"></i>Relleno (i m a)</label>
+      <label class="check"><input type="checkbox" id="layer-melodia"> <i class="dot melodia"></i>Melodía</label>
+      <label class="check"><input type="checkbox" id="show-scale"> Ver escala</label>
+      <label class="check"><input type="checkbox" id="lock"> No dejarme salir del tono</label>
+    </div>
+    <p id="note-msg" role="status">Toca el diapasón para poner o quitar una nota en el paso marcado.</p>
+    <div class="builder">
+      <div>
+        <h3>Compás <span id="bar-number"></span></h3>
+        <div id="shapes"></div>
+      </div>
+      <div>
+        <h3>Mano derecha</h3>
+        <label class="block">Patrón <select id="pattern"></select></label>
+        <div class="row">
+          <button id="pattern-all">Usar en todos</button>
+          <button id="smooth">Acercar las posiciones</button>
+        </div>
+      </div>
+      <div>
+        <h3>Melodía</h3>
+        <div class="row">
+          <button id="suggest-bar">Sugerir en este compás</button>
+          <button id="suggest-all">Sugerir en toda la canción</button>
+          <button id="clear-bar">Restaurar compás</button>
+          <button id="undo">Deshacer</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-tab">
+    <div class="stage-head">
+      <h2 id="h-tab">Tablatura</h2>
+      <div class="row">
+        <button id="copy-tab">Copiar tab</button>
+        <button id="save-tab">Descargar tab</button>
+        <button id="save-song">Guardar proyecto</button>
+        <label class="filebtn">Abrir proyecto <input id="open-song" type="file" accept=".json,application/json"></label>
+      </div>
+    </div>
+    <p id="file-msg" role="status"></p>
+    <textarea id="copy-fallback" rows="8" readonly hidden></textarea>
+    <div id="tab"></div>
+  </section>
+
+  <section aria-labelledby="h-claude">
+    <h2 id="h-claude">Pídele el arreglo a Claude</h2>
+    <label class="block" for="wish">¿Cómo lo quieres?</label>
+    <textarea id="wish" rows="2" placeholder="Algo sencillo y tranquilo, melodía en las dos primeras cuerdas"></textarea>
+    <div class="row">
+      <button id="ask" class="primary" hidden>Armar arreglo</button>
+      <button id="stop-ask" hidden>Cancelar</button>
+      <button id="copy-ask">Copiar petición para un chat</button>
+      <span id="ask-msg" role="status"></span>
+    </div>
+    <details>
+      <summary>Pegar un arreglo que te dio Claude en el chat</summary>
+      <textarea id="paste" rows="5" spellcheck="false" aria-label="Arreglo en formato JSON"></textarea>
+      <button id="apply-paste">Aplicar arreglo</button>
+    </details>
+  </section>
+</main>
+
+<script src="js/theory.js"></script>
+<script src="js/voicings.js"></script>
+<script src="js/arranger.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

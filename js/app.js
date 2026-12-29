@@ -609,5 +609,20 @@
     window.claude.use('downloads').then((d) => { downloads = d; });
   }
 
+  window.Taller = {
+    meter: () => song.meter,
+    use(text, info) {
+      $('chords').value = text;
+      if (info.bpm) song.bpm = Math.min(200, Math.max(40, info.bpm));
+      if (info.title) song.title = info.title;
+      if (info.capo !== undefined) song.capo = Math.min(9, Math.max(0, Math.trunc(info.capo) || 0));
+      if (info.meter) song.meter = info.meter;
+      for (const b of song.bars) if (!A.PATTERNS[b.pattern].meters.includes(song.meter)) b.pattern = 'arpegio';
+      if (!A.PATTERNS[song.pattern].meters.includes(song.meter)) song.pattern = 'arpegio';
+      song.keyChoice = 'auto';
+      loadChords();
+    },
+  };
+
   render();
 })();

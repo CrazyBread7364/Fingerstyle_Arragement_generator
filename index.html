@@ -16,6 +16,40 @@
 </header>
 
 <main>
+  <section aria-labelledby="h-source">
+    <h2 id="h-source">Sacar los acordes de una canción</h2>
+    <div class="sources">
+      <div>
+        <h3>Desde YouTube u otro enlace</h3>
+        <label class="block">Enlace <input id="link" type="url" placeholder="https://www.youtube.com/watch?v=…"></label>
+        <p><a id="link-open" target="_blank" rel="noopener" hidden>Abrir el video</a></p>
+        <label class="block">Nombre de la canción y artista <input id="song-name" type="text" maxlength="160"></label>
+        <p class="hint">La página no puede leer el video. Los acordes se buscan en la web por el nombre.</p>
+        <div class="row">
+          <button id="search" class="primary" hidden>Buscar acordes</button>
+          <button id="stop-search" hidden>Cancelar</button>
+          <a id="web-search" target="_blank" rel="noopener">Buscarlos yo en la web</a>
+        </div>
+        <p id="search-msg" role="status"></p>
+        <ul id="sources"></ul>
+      </div>
+      <div>
+        <h3>Desde un audio o video tuyo</h3>
+        <label class="block">Archivo (mp3, m4a, wav, mp4…) <input id="media" type="file" accept="audio/*,video/*"></label>
+        <video id="player" controls hidden></video>
+        <label class="block">Tempo del archivo <input id="media-bpm" type="number" min="40" max="220" placeholder="Automático"></label>
+        <button id="analyze" disabled>Escuchar y sacar acordes</button>
+        <p class="hint">Es una estimación: solo distingue mayores y menores, y va mejor con grabaciones claras. El archivo no sale de tu equipo.</p>
+        <p id="media-msg" role="status"></p>
+      </div>
+    </div>
+    <div id="found-box" hidden>
+      <label class="block" for="found">Acordes encontrados (revísalos y corrige lo que suene raro)</label>
+      <textarea id="found" rows="5" spellcheck="false"></textarea>
+      <button id="use-found" class="primary">Usar estos acordes</button>
+    </div>
+  </section>
+
   <section class="song" aria-labelledby="h-song">
     <h2 id="h-song">La canción</h2>
     <div class="fields">
@@ -121,6 +155,8 @@
 <script src="js/voicings.js"></script>
 <script src="js/arranger.js"></script>
 <script src="js/audio.js"></script>
+<script src="js/listen.js"></script>
 <script src="js/app.js"></script>
+<script src="js/sources.js"></script>
 </body>
 </html>

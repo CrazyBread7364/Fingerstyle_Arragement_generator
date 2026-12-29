@@ -12,6 +12,13 @@ Abre `index.html` en el navegador. No hay que instalar nada.
 4. Toca el diapasón para añadir o quitar notas en el paso marcado, o usa **Sugerir**.
 5. Escucha, copia o descarga la tablatura y guarda el proyecto.
 
+## Sacar los acordes de una canción
+
+- **Con un enlace (YouTube u otro):** escribe además el nombre y el artista. Dentro de claude.ai, **Buscar acordes** los busca en la web. La página no lee el video.
+- **Con un archivo de audio o video:** el programa estima los acordes (solo mayores y menores) sin subir el archivo a ningún sitio.
+
+Revisa siempre el resultado antes de usarlo.
+
 ## Qué cuida el programa
 
 - Detecta el tono (se puede fijar a mano) y marca cada acorde: diatónico, prestado o fuera.
@@ -28,4 +35,4 @@ Publicada como artifact de claude.ai, la página tiene el botón **Armar arreglo
 npm test
 ```
 
-`js/theory.js` (acordes y tonos), `js/voicings.js` (pisadas), `js/arranger.js` (patrones, melodía, tab), `js/audio.js` (sonido) y `js/app.js` (interfaz).
+`js/theory.js` (acordes y tonos), `js/voicings.js` (pisadas), `js/arranger.js` (patrones, melodía, tab), `js/audio.js` (sonido), `js/listen.js` y `js/sources.js` (acordes desde una canción) y `js/app.js` (interfaz).

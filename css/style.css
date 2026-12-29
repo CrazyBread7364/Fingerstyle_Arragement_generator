@@ -85,6 +85,12 @@ label > input, label > select { display: block; color: var(--ink); margin-top: 2
 .bar-grid button.cursor { background-color: color-mix(in srgb, var(--accent) 28%, transparent); }
 .bar-grid .count { color: var(--muted); text-align: center; }
 .string-name { width: 2.5ch; color: var(--muted); }
+.sources { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
+.sources > div { min-width: 0; }
+#player { display: block; width: 100%; max-height: 220px; margin-bottom: 8px; }
+#sources { padding-left: 18px; overflow-wrap: anywhere; }
+a { color: var(--accent); }
+#found-box { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 10px; }
 details { margin-top: 12px; }
 summary { cursor: pointer; color: var(--accent); }
 [hidden] { display: none !important; }

@@ -9,7 +9,7 @@ Abre `index.html` en el navegador. No hay que instalar nada.
 1. Escribe los acordes (`C Lam G7 D/F#`, con `|` para separar compases y `[Coro]` para secciones) y pulsa **Armar con estos acordes**.
 2. Elige la pisada de cada acorde y el patrón de mano derecha (o **Acercar las posiciones**).
 3. Recorre el compás con ◀ ▶ para ver cómo se construye en el diapasón. Las casillas Bajo, Relleno y Melodía muestran cada capa por separado.
-4. Toca el diapasón para añadir o quitar notas en el paso marcado, o usa **Sugerir**.
+4. Toca el diapasón para añadir o quitar notas en el paso marcado, o usa **Sugerir**. También puedes escribir por notas la melodía que cantas (`mi - re do`) y usar el patrón **Solo bajo**.
 5. Escucha, copia o descarga la tablatura y guarda el proyecto.
 
 ## Sacar los acordes de una canción

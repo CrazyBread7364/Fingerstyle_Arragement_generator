@@ -12,6 +12,7 @@
     balada: { label: 'Balada', meters: [4] },
     vals: { label: 'Vals', meters: [3] },
     bloque: { label: 'Acordes en bloque', meters: [3, 4] },
+    bajo: { label: 'Solo bajo (para la melodía)', meters: [3, 4] },
     vacio: { label: 'Vacío (lo armo yo)', meters: [3, 4] },
   };
 
@@ -78,6 +79,7 @@
     balada: { 4: ['bass t1', '', 't3', 't2', 'alt', 't3', 't2', 't3'] },
     vals: { 3: ['bass', '', 't3 t2 t1', '', 't3 t2 t1', ''] },
     bloque: { 4: ['bass t3 t2 t1', '', '', '', 'bass t3 t2 t1', '', '', ''], 3: ['bass t3 t2 t1', '', '', '', '', ''] },
+    bajo: { 4: ['bass', '', '', '', 'alt', '', '', ''], 3: ['bass', '', '', '', '', ''] },
     vacio: {},
   };
 
@@ -190,6 +192,49 @@
     });
   }
 
+  // Coloca en el diapasón una melodía escrita por notas ("mi - re do"), una por corchea.
+  // Las notas se escriben como suenan; la cejilla se descuenta aquí.
+  function placeMelody(bar, text, options) {
+    const { meter, tuning, capo, key, lock } = options;
+    const midi = V.TUNINGS[tuning].midi;
+    const tokens = String(text).trim().split(/\s+/).filter(Boolean);
+    const steps = stepsPerBar(meter);
+    const mel = {};
+    const errors = [];
+    let last = options.last ?? 67;
+    // Se conservan los bajos añadidos a mano; solo se reemplaza la melodía.
+    for (const [id, f] of Object.entries(bar.mel)) {
+      const s = Number(id.split(':')[1]);
+      if (s <= 2 && midi[s] + f < midi[3]) mel[id] = f;
+    }
+    if (tokens.length > steps) errors.push(`sobran ${tokens.length - steps} (caben ${steps})`);
+    tokens.slice(0, steps).forEach((token, step) => {
+      if (/^[-.]+$/.test(token)) return;
+      const note = T.parseNote(token);
+      const marks = note ? token.slice(note.length) : '';
+      if (!note || !/^['’,]*$/.test(marks)) { errors.push(token); return; }
+      const pc = T.mod(note.pc - capo);
+      const { chord, shape } = shapeFor(bar, chordIndexAt(bar, step, meter), tuning);
+      if (lock && T.noteStatus(pc, chord, key) === 'fuera') { errors.push(`${token} (fuera del tono)`); return; }
+      // La octava más cercana a la nota anterior; ' sube y , baja.
+      let pitch = last + ((((pc - last) % 12) + 18) % 12) - 6;
+      pitch += 12 * ((marks.match(/['’]/g) || []).length - (marks.match(/,/g) || []).length);
+      while (pitch < midi[3]) pitch += 12;
+      while (pitch > midi[5] + 15) pitch -= 12;
+      let best = null;
+      for (let s = 2; s < 6; s++) {
+        const f = pitch - midi[s];
+        if (f < 0 || f > 15) continue;
+        const cost = (isStretch(shape, f) ? 20 : 0) + (5 - s) * 3 + f;
+        if (!best || cost < best.cost) best = { s, f, cost };
+      }
+      if (!best) { errors.push(token); return; }
+      mel[`${step}:${best.s}`] = best.f;
+      last = pitch;
+    });
+    return { mel, errors, last };
+  }
+
   const LINE = 4; // compases por línea en la tablatura de texto
 
   function toTextTab(song) {
@@ -224,7 +269,7 @@
 
   const api = {
     PATTERNS, stepsPerBar, parseSong, makeBar, chordIndexAt, shapeFor, barNotes,
-    isStretch, suggestMelody, toTextTab,
+    isStretch, suggestMelody, placeMelody, toTextTab,
   };
   root.Arranger = api;
   if (typeof module !== 'undefined') module.exports = api;

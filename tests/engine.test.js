@@ -88,3 +88,15 @@ test('una nota añadida en las graves cuenta como bajo y no borra el relleno', (
   const here = A.barNotes(bar, 4, 'standard').filter((n) => n.step === 2);
   assert.deepEqual(here.map((n) => n.role).sort(), ['bajo', 'relleno']);
 });
+
+test('coloca una melodía escrita por notas, descontando la cejilla', () => {
+  const bar = A.makeBar({ section: '', chords: ['Am'] }, 'bajo');
+  bar.mel['7:1'] = 3;
+  const key = { tonic: 9, mode: 'minor' };
+  const { mel, errors } = A.placeMelody(bar, 'la - do fa# ?', { meter: 4, tuning: 'standard', capo: 5, key, lock: true });
+  const sounding = Object.entries(mel).filter(([id]) => id !== '7:1')
+    .map(([id, f]) => (V.TUNINGS.standard.midi[Number(id.split(':')[1])] + f + 5) % 12);
+  assert.deepEqual(sounding, [9, 0]);
+  assert.equal(mel['7:1'], 3);
+  assert.deepEqual(errors, ['fa# (fuera del tono)', '?']);
+});

@@ -234,6 +234,7 @@
       .map(([id, p]) => el('option', { value: id, textContent: p.label })));
     if (bar()) $('pattern').value = bar().pattern;
     $('undo').disabled = !history.length;
+    $('notes').value = '';
   }
 
   // ---------- Tablatura ----------
@@ -557,6 +558,22 @@
     song.layers.melodia = true;
     message('Melodía sugerida. Púlsalo otra vez para otra idea, o corrígela en el diapasón.');
   });
+  function place() {
+    if (!bar() || !$('notes').value.trim()) return;
+    const text = $('notes').value;
+    let errors = [];
+    change(() => {
+      const result = A.placeMelody(bar(), text, { meter: song.meter, tuning: song.tuning, capo: song.capo, key: currentKey(), lock: song.lock });
+      errors = result.errors;
+      bar().mel = result.mel;
+      bar().off = {};
+      song.layers.melodia = true;
+    });
+    $('notes').value = text;
+    message(errors.length ? `Puesta, pero sin: ${errors.join(', ')}.` : 'Melodía puesta. Pulsa “Oír compás”.', errors.length > 0);
+  }
+  $('place').onclick = place;
+  $('notes').onkeydown = (e) => { if (e.key === 'Enter') place(); };
   $('suggest-bar').onclick = () => suggest(at.bar);
   $('suggest-all').onclick = () => suggest(null);
   $('clear-bar').onclick = () => bar() && change(() => { bar().mel = {}; bar().off = {}; });

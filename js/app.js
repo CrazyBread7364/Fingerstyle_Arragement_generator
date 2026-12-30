@@ -10,8 +10,16 @@
   // Un golpe por corchea: D abajo, U arriba, - silencio.
   const STRUMS = {
     basico: { label: 'Fácil: abajo en cada tiempo', 4: 'D-D-D-D-', 3: 'D-D-D-' },
+    lento: { label: 'Lento: dos golpes', 4: 'D---D---', 3: 'D-----' },
+    continuo: { label: 'Abajo y arriba seguido', 4: 'DUDUDUDU', 3: 'DUDUDU' },
     pop: { label: 'Pop', 4: 'D-DU-UDU', 3: 'D-DUDU' },
+    fogata: { label: 'Fogata', 4: 'D-DUDUDU', 3: 'D-DUD-' },
     balada: { label: 'Balada', 4: 'D---D-DU', 3: 'D---DU' },
+    rock: { label: 'Rock', 4: 'D-D-DUDU', 3: 'D-D-DU' },
+    folk: { label: 'Folk', 4: 'D-DU-UD-', 3: 'D-DU-U' },
+    contra: { label: 'Contratiempo (reggae)', 4: '-U-U-U-U', 3: '-U-U-U' },
+    galope: { label: 'Galope', 4: 'D-DUD-DU', 3: 'D-DUD-' },
+    vals: { label: 'Vals', 3: 'D-DUDU' },
   };
 
   function freshSong() {
@@ -395,6 +403,9 @@
     document.body.dataset.view = song.view;
     $('view-simple').setAttribute('aria-pressed', song.view === 'simple');
     $('view-finger').setAttribute('aria-pressed', song.view === 'finger');
+    if (!STRUMS[song.strum][song.meter]) song.strum = 'basico';
+    $('strum').replaceChildren(...Object.entries(STRUMS).filter(([, t]) => t[song.meter])
+      .map(([id, t]) => el('option', { value: id, textContent: t.label })));
     $('strum').value = song.strum;
     $('strum-bpm').value = song.bpm;
     $('strum-arrows').textContent = [...STRUMS[song.strum][song.meter]].map((c) => ({ D: '↓', U: '↑', '-': '·' }[c])).join(' ');
@@ -592,7 +603,6 @@
   $('key').replaceChildren(el('option', { value: 'auto', textContent: 'Automático' }),
     ...['major', 'minor'].flatMap((mode) => Array.from({ length: 12 }, (_, tonic) => el('option', { value: `${tonic}-${mode}`, textContent: T.keyName({ tonic, mode }) }))));
 
-  $('strum').replaceChildren(...Object.entries(STRUMS).map(([id, t]) => el('option', { value: id, textContent: t.label })));
   $('strum').onchange = (e) => change(() => { song.strum = e.target.value; });
   $('strum-bpm').onchange = (e) => change(() => { song.bpm = Math.min(200, Math.max(40, Number(e.target.value) || 76)); });
   $('strum-play').onclick = () => (playing ? stopPlay() : play(0, song.bars.length));

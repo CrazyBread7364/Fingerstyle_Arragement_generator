@@ -4,6 +4,8 @@ Taller interactivo para armar arreglos sencillos de fingerstyle en guitarra.
 
 ## Usarlo
 
+La página abre en **Acordes y rasgueo**: muestra los acordes y su pisada, y **Tocar canción** los hace sonar rasgueados. La vista **Arreglo fingerstyle** tiene el resto:
+
 Abre `index.html` en el navegador. No hay que instalar nada.
 
 1. Escribe los acordes (`C Lam G7 D/F#`, con `|` para separar compases y `[Coro]` para secciones) y pulsa **Armar con estos acordes**.

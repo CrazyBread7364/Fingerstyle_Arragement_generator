@@ -16,6 +16,10 @@
 </header>
 
 <main>
+  <div class="views" role="group" aria-label="Vista">
+    <button id="view-simple">Acordes y rasgueo</button>
+    <button id="view-finger">Arreglo fingerstyle</button>
+  </div>
   <section aria-labelledby="h-source">
     <h2 id="h-source">Sacar los acordes de una canción</h2>
     <div class="sources">
@@ -66,7 +70,11 @@
     <div class="row">
       <button id="load" class="primary">Armar con estos acordes</button>
       <span id="load-msg" role="status"></span>
+      <button id="save-song">Guardar proyecto</button>
+      <label class="filebtn">Abrir proyecto <input id="open-song" type="file" accept=".json,application/json"></label>
     </div>
+    <p id="file-msg" role="status"></p>
+    <textarea id="copy-fallback" rows="8" readonly hidden></textarea>
     <div class="keybox">
       <p id="key-summary"></p>
       <div class="chips" id="song-chords"></div>
@@ -75,7 +83,20 @@
     </div>
   </section>
 
-  <section class="stage" aria-labelledby="h-neck">
+  <section class="basic" aria-labelledby="h-strum">
+    <h2 id="h-strum">Tocar los acordes</h2>
+    <div class="row">
+      <button id="strum-play" class="primary">Tocar canción</button>
+      <label>Rasgueo <select id="strum"></select></label>
+      <label>Velocidad <input id="strum-bpm" type="number" min="40" max="200"></label>
+      <span id="strum-arrows" aria-label="Golpes del rasgueo"></span>
+    </div>
+    <div id="chord-cards"></div>
+    <p class="hint">Toca un compás para oírlo.</p>
+    <div id="chart"></div>
+  </section>
+
+  <section class="stage advanced" aria-labelledby="h-neck">
     <div class="stage-head">
       <h2 id="h-neck">Diapasón</h2>
       <p id="now"></p>
@@ -121,22 +142,18 @@
     </div>
   </section>
 
-  <section aria-labelledby="h-tab">
+  <section class="advanced" aria-labelledby="h-tab">
     <div class="stage-head">
       <h2 id="h-tab">Tablatura</h2>
       <div class="row">
         <button id="copy-tab">Copiar tab</button>
         <button id="save-tab">Descargar tab</button>
-        <button id="save-song">Guardar proyecto</button>
-        <label class="filebtn">Abrir proyecto <input id="open-song" type="file" accept=".json,application/json"></label>
       </div>
     </div>
-    <p id="file-msg" role="status"></p>
-    <textarea id="copy-fallback" rows="8" readonly hidden></textarea>
     <div id="tab"></div>
   </section>
 
-  <section aria-labelledby="h-claude">
+  <section class="advanced" aria-labelledby="h-claude">
     <h2 id="h-claude">Pídele el arreglo a Claude</h2>
     <label class="block" for="wish">¿Cómo lo quieres?</label>
     <textarea id="wish" rows="2" placeholder="Algo sencillo y tranquilo, melodía en las dos primeras cuerdas"></textarea>

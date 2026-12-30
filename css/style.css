@@ -94,4 +94,17 @@ a { color: var(--accent); }
 details { margin-top: 12px; }
 summary { cursor: pointer; color: var(--accent); }
 [hidden] { display: none !important; }
+body[data-view="simple"] .advanced, body[data-view="finger"] .basic { display: none; }
+.views { display: flex; flex-wrap: wrap; gap: 8px; }
+.views button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--surface); font-weight: 600; }
+.basic .row label > select, .basic .row label > input { width: auto; max-width: 100%; }
+#strum-bpm { width: 6em !important; }
+#strum-arrows { font: 700 1.3rem var(--mono); }
+#chord-cards { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 14px; }
+#chord-cards figure { margin: 0; text-align: center; width: 86px; }
+#chord-cards figcaption { font: 700 1.1rem var(--mono); }
+#chart { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+#chart .section-name { grid-column: 1 / -1; margin-top: 8px; }
+#chart button { font: 700 1.15rem var(--mono); padding: 14px 4px; white-space: pre-wrap; }
+#chart button.current { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 @media (max-width: 520px) { .fields .wide { grid-column: span 2; } section { padding: 12px; } .bar-grid button { width: 24px; } }

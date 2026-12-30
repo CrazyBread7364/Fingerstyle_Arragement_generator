@@ -7,10 +7,17 @@
 
   const EXAMPLE = '[Verso]\n| C | G | Am | F |\n| C | G | F | C |';
 
+  // Un golpe por corchea: D abajo, U arriba, - silencio.
+  const STRUMS = {
+    basico: { label: 'Fácil: abajo en cada tiempo', 4: 'D-D-D-D-', 3: 'D-D-D-' },
+    pop: { label: 'Pop', 4: 'D-DU-UDU', 3: 'D-DUDU' },
+    balada: { label: 'Balada', 4: 'D---D-DU', 3: 'D---DU' },
+  };
+
   function freshSong() {
     const song = {
       title: 'Mi primer arreglo', bpm: 76, meter: 4, tuning: 'standard', capo: 0, keyChoice: 'auto',
-      text: EXAMPLE, pattern: 'arpegio', lock: true, showScale: true,
+      text: EXAMPLE, pattern: 'arpegio', lock: true, showScale: true, view: 'simple', strum: 'pop',
       layers: { bajo: true, relleno: true, melodia: true }, bars: [],
     };
     song.bars = A.parseSong(EXAMPLE).bars.map((b) => A.makeBar(b, song.pattern));
@@ -40,6 +47,7 @@
       text: String(data.text || ''), pattern: A.PATTERNS[data.pattern] ? data.pattern : 'arpegio',
       lock: data.lock !== false, showScale: data.showScale !== false,
       layers: { ...base.layers, ...data.layers }, bars,
+      view: data.view === 'finger' ? 'finger' : 'simple', strum: STRUMS[data.strum] ? data.strum : 'pop',
     };
   }
 
@@ -315,7 +323,8 @@
     timers = [];
     if (playing) Audio2.stop();
     playing = false;
-    $('play').textContent = 'Tocar canción';
+    playing_(false);
+    chartBars.forEach((c) => c.classList.remove('current'));
   }
 
   function play(from, to) {
@@ -324,7 +333,7 @@
     if (!bar()) return;
     if (!ctx) { message('Este navegador no permite reproducir sonido.', true); return; }
     playing = true;
-    $('play').textContent = 'Parar';
+    playing_(true);
     const steps = A.stepsPerBar(song.meter);
     const length = 30 / song.bpm;
     let when = 0.08;
@@ -332,6 +341,15 @@
       const notes = visibleNotes(song.bars[b]);
       for (let step = 0; step < steps; step++) {
         const delay = when;
+        if (song.view === 'simple') {
+          timers.push(setTimeout(() => {
+            chartBars.forEach((c, i) => c.classList.toggle('current', i === b));
+            const stroke = STRUMS[song.strum][song.meter][step];
+            if (stroke !== '-') strumChord(song.bars[b], step, stroke);
+          }, delay * 1000));
+          when += length;
+          continue;
+        }
         timers.push(setTimeout(() => {
           select(b, step, false);
           for (const n of notes.filter((x) => x.step === step)) {
@@ -342,6 +360,64 @@
       }
     }
     timers.push(setTimeout(() => { playing = false; stopPlay(); }, when * 1000));
+  }
+
+  // ---------- Acordes y rasgueo ----------
+  let chartBars = [];
+
+  function strumChord(b, step, stroke) {
+    const { shape } = A.shapeFor(b, A.chordIndexAt(b, step, song.meter), song.tuning);
+    const ctx = Audio2.context();
+    if (!shape || !ctx) return;
+    let strings = [0, 1, 2, 3, 4, 5].filter((s) => shape.frets[s] !== null);
+    if (stroke === 'U') strings = strings.slice(-4).reverse();
+    strings.forEach((s, i) => Audio2.pluck(midiOf(s, shape.frets[s]) + song.capo, s, ctx.currentTime + i * 0.018, stroke === 'U' ? 0.18 : 0.26));
+  }
+
+  function chordDiagram(name, shape) {
+    const box = el('figure', {}, el('figcaption', { textContent: name }));
+    if (!shape) return box;
+    const base = Math.max(...shape.frets.map((f) => f || 0)) <= 4 ? 1 : shape.position;
+    const image = svg('svg', { viewBox: '0 0 80 92', role: 'img', 'aria-label': `${name}: ${shape.frets.map((f) => (f === null ? 'x' : f)).join(' ')}` });
+    for (let i = 0; i <= 4; i++) svg('line', { x1: 15, x2: 70, y1: 20 + i * 17, y2: 20 + i * 17, stroke: 'currentColor', 'stroke-width': i === 0 && base === 1 ? 4 : 1 }, image);
+    shape.frets.forEach((f, s) => {
+      const x = 15 + s * 11;
+      svg('line', { x1: x, x2: x, y1: 20, y2: 88, stroke: 'currentColor', 'stroke-width': 1 }, image);
+      if (f === null || f === 0) svg('text', { x, y: 14, 'text-anchor': 'middle', 'font-size': 11, fill: 'currentColor' }, image, f === 0 ? 'o' : '×');
+      else svg('circle', { cx: x, cy: 20 + (f - base + 0.5) * 17, r: 5, fill: 'currentColor' }, image);
+    });
+    if (base > 1) svg('text', { x: 1, y: 32, 'font-size': 10, fill: 'currentColor' }, image, base);
+    box.append(image);
+    return box;
+  }
+
+  function renderSimple() {
+    document.body.dataset.view = song.view;
+    $('view-simple').setAttribute('aria-pressed', song.view === 'simple');
+    $('view-finger').setAttribute('aria-pressed', song.view === 'finger');
+    $('strum').value = song.strum;
+    $('strum-bpm').value = song.bpm;
+    $('strum-arrows').textContent = [...STRUMS[song.strum][song.meter]].map((c) => ({ D: '↓', U: '↑', '-': '·' }[c])).join(' ');
+    const shapes = new Map();
+    for (const b of song.bars) b.chords.forEach((name, i) => { if (!shapes.has(name)) shapes.set(name, A.shapeFor(b, i, song.tuning).shape); });
+    $('chord-cards').replaceChildren(...[...shapes].map(([name, shape]) => chordDiagram(name, shape)));
+    const parts = [];
+    let section = null;
+    chartBars = song.bars.map((b, i) => {
+      if (b.section !== section) {
+        section = b.section;
+        if (section) parts.push(el('div', { className: 'section-name', textContent: section }));
+      }
+      const button = el('button', { textContent: b.chords.join('  ') });
+      button.onclick = () => play(i, i + 1);
+      parts.push(button);
+      return button;
+    });
+    $('chart').replaceChildren(...parts);
+  }
+
+  function playing_(on) {
+    $('play').textContent = $('strum-play').textContent = on ? 'Parar' : 'Tocar canción';
   }
 
   // ---------- Canción y tonalidad ----------
@@ -380,6 +456,7 @@
     at.step = Math.min(at.step, A.stepsPerBar(song.meter) - 1);
     renderSong();
     renderShapes();
+    renderSimple();
     buildNeck();
     drawMarks();
     renderTab();
@@ -492,7 +569,7 @@
       $('copy-fallback').hidden = false;
       $('copy-fallback').value = text;
       $('copy-fallback').select();
-      $(status).textContent = 'No pude copiar solo: el texto quedó seleccionado en el cuadro de la sección Tablatura.';
+      $(status).textContent = 'No pude copiar solo: el texto quedó seleccionado en un cuadro de la sección “La canción”.';
     }
   }
 
@@ -514,6 +591,13 @@
   $('tuning').replaceChildren(...Object.entries(V.TUNINGS).map(([id, t]) => el('option', { value: id, textContent: t.label })));
   $('key').replaceChildren(el('option', { value: 'auto', textContent: 'Automático' }),
     ...['major', 'minor'].flatMap((mode) => Array.from({ length: 12 }, (_, tonic) => el('option', { value: `${tonic}-${mode}`, textContent: T.keyName({ tonic, mode }) }))));
+
+  $('strum').replaceChildren(...Object.entries(STRUMS).map(([id, t]) => el('option', { value: id, textContent: t.label })));
+  $('strum').onchange = (e) => change(() => { song.strum = e.target.value; });
+  $('strum-bpm').onchange = (e) => change(() => { song.bpm = Math.min(200, Math.max(40, Number(e.target.value) || 76)); });
+  $('strum-play').onclick = () => (playing ? stopPlay() : play(0, song.bars.length));
+  $('view-simple').onclick = () => change(() => { song.view = 'simple'; });
+  $('view-finger').onclick = () => change(() => { song.view = 'finger'; });
 
   $('load').onclick = loadChords;
   $('title').onchange = (e) => change(() => { song.title = e.target.value; });
